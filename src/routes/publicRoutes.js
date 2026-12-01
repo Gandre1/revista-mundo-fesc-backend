@@ -4,7 +4,9 @@ const issueController = require('../controllers/issueController');
 const exportController = require('../controllers/exportController');
 const searchController = require('../controllers/searchController');
 const citationController = require('../controllers/citationController');
+const siteSettingsController = require('../controllers/siteSettingsController');
 
+router.get('/site-settings', siteSettingsController.getSettings);
 router.get('/search', searchController.searchPublicArticles);
 router.get('/articles/:id/citation', citationController.getCitation);
 router.get('/articles/:id/citation/export', citationController.exportCitation);

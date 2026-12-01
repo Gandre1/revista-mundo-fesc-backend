@@ -7,6 +7,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `notifications`;
 DROP TABLE IF EXISTS `messages`;
 DROP TABLE IF EXISTS `audit_logs`;
+DROP TABLE IF EXISTS `site_settings`;
 DROP TABLE IF EXISTS `help_contents`;
 DROP TABLE IF EXISTS `email_templates`;
 DROP TABLE IF EXISTS `reviewer_review_history`;
@@ -178,6 +179,46 @@ CREATE TABLE `help_contents` (
   CONSTRAINT `help_contents_audience_check` CHECK (`audience` IN ('general', 'author', 'reviewer', 'editor')),
   CONSTRAINT `help_contents_order_check` CHECK (`display_order` >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `site_settings` (
+  `id` tinyint unsigned NOT NULL DEFAULT 1,
+  `journal_name` varchar(255) NOT NULL DEFAULT 'Mundo FESC',
+  `tagline` varchar(255) NOT NULL DEFAULT 'Revista científica',
+  `issn` varchar(30) NOT NULL DEFAULT '',
+  `description` longtext NOT NULL,
+  `scope` longtext NOT NULL,
+  `editorial_committee` longtext NOT NULL,
+  `author_guidelines` longtext NOT NULL,
+  `contact_email` varchar(255) NOT NULL DEFAULT '',
+  `featured_notice` varchar(2000) NOT NULL DEFAULT '',
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `site_settings_singleton_check` CHECK (`id` = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `site_settings` (
+  `id`,
+  `journal_name`,
+  `tagline`,
+  `issn`,
+  `description`,
+  `scope`,
+  `editorial_committee`,
+  `author_guidelines`,
+  `contact_email`,
+  `featured_notice`
+) VALUES (
+  1,
+  'Mundo FESC',
+  'Revista científica',
+  '',
+  'Revista científica de la Fundación de Estudios Superiores Comfanorte (FESC).',
+  'Publica artículos de investigación y reflexión académica de distintas áreas del conocimiento.',
+  '',
+  '',
+  '',
+  ''
+);
 
 CREATE TABLE `authors` (
   `id` int(11) NOT NULL AUTO_INCREMENT,

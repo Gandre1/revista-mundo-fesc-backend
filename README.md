@@ -154,9 +154,11 @@ El dictamen requiere una recomendación (`aceptar`, `revisiones_menores`, `revis
 
 Cada envío de dictamen queda como un registro histórico independiente, incluso si luego se actualiza o se retira la asignación. Los archivos de anotaciones se guardan fuera del directorio estático `uploads/` y no se mezclan con los adjuntos visibles al autor. Se admiten `.pdf`, `.doc` y `.docx` con máximo de 10 MB; los PDF se pueden visualizar en el navegador y Word se descarga. El acceso está limitado al revisor propietario del dictamen y al equipo editorial.
 
-Para bases existentes, aplica `database/migrations/013_add_reviewer_decisions.sql`, `database/migrations/014_add_reviewer_annotation_files.sql`, `database/migrations/015_create_help_contents.sql`, `database/migrations/016_create_article_metrics.sql` y `database/migrations/017_create_messages.sql` en orden, después de crear `submission_reviews`.
+Para bases existentes, aplica `database/migrations/013_add_reviewer_decisions.sql`, `database/migrations/014_add_reviewer_annotation_files.sql`, `database/migrations/015_create_help_contents.sql`, `database/migrations/016_create_article_metrics.sql`, `database/migrations/017_create_messages.sql` y `database/migrations/018_create_site_settings.sql` en orden, después de crear `submission_reviews`.
 
 El centro de ayuda está disponible en `/api/help`: las consultas públicas solo muestran contenido activo y permiten filtrar por `type`, `category` y `audience`. La gestión (listado completo, creación, actualización y eliminación) requiere un usuario `editor` o `admin`.
+
+La configuración institucional del portal se guarda en `site_settings`. El endpoint público `GET /api/public/site-settings` expone nombre, eslogan, ISSN, descripción, enfoque y alcance, comité editorial, directrices, correo y aviso de portada. La consulta de gestión y `PUT /api/site-settings` requieren rol `admin`. Para bases existentes aplica `database/migrations/018_create_site_settings.sql`; el esquema de desarrollo crea la tabla y los valores iniciales de Mundo FESC.
 
 ### Búsqueda pública de artículos
 

@@ -19,6 +19,7 @@ const exportRoutes = require('./routes/exportRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const auditRoutes = require('./routes/auditRoutes');
 const helpRoutes = require('./routes/helpRoutes');
+const siteSettingsRoutes = require('./routes/siteSettingsRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 const issueController = require('./controllers/issueController');
 const emailService = require('./services/emailService');
@@ -51,6 +52,7 @@ app.use('/api', searchRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/audit-logs', auditRoutes);
 app.use('/api/help', helpRoutes);
+app.use('/api/site-settings', siteSettingsRoutes);
 
 app.use((error, req, res, next) => {
   if (error instanceof multer.MulterError) {
