@@ -6,6 +6,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 
 const modelPath = require.resolve('../src/models/AuditLog');
+const middlewarePath = require.resolve('../src/middlewares/authMiddleware');
 const state = { query: null, values: null };
 const db = {
   async query(sql, values) {
@@ -86,6 +87,17 @@ const auditDb = {
 
 const auditOriginalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
+  if (request === '../config/db' && parent.filename === middlewarePath) {
+    return {
+      async query(sql, values = []) {
+        if (sql.includes('SELECT id, role, email, is_active FROM users')) {
+          const id = values[0];
+          return [[{ id, role: id.split('-')[0], email: `${id}@example.org`, is_active: 1 }]];
+        }
+        throw new Error(`Consulta de autenticación no contemplada: ${sql}`);
+      },
+    };
+  }
   if (request === '../config/db' && parent.filename === auditControllerPath) return auditDb;
   return auditOriginalLoad.call(this, request, parent, isMain);
 };

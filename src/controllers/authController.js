@@ -73,6 +73,9 @@ exports.login = async (req, res) => {
     }
 
     const user = users[0];
+    if (Number(user.is_active) !== 1) {
+      return res.status(403).json({ message: 'La cuenta está desactivada.' });
+    }
     if (!user.password) {
       return res.status(400).json({ message: 'Credenciales inválidas.' });
     }

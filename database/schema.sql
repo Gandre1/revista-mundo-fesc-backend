@@ -29,6 +29,7 @@ CREATE TABLE `users` (
   `email` varchar(150) NOT NULL,
   `password` varchar(255) DEFAULT NULL,
   `role` varchar(20) NOT NULL DEFAULT 'author',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `afiliacion` varchar(200) DEFAULT NULL,
   `pais` varchar(100) DEFAULT NULL,
   `orcid` varchar(50) DEFAULT NULL,
@@ -36,7 +37,8 @@ CREATE TABLE `users` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
-  UNIQUE KEY `email` (`email`)
+  UNIQUE KEY `email` (`email`),
+  KEY `users_role_active_idx` (`role`, `is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `issues` (

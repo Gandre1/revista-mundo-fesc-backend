@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
+const db = require('../config/db');
 
-module.exports = (req, res, next) => {
+module.exports = async (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1]; // Formato: "Bearer TOKEN"
 
@@ -31,9 +32,23 @@ module.exports = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // Guarda los datos del usuario logueado en la petición
-    next();
+    if (!decoded.id) {
+      return res.status(403).json({ message: 'Token inválido o expirado.' });
+    }
+    const [users] = await db.query(
+      'SELECT id, role, email, is_active FROM users WHERE id = ? LIMIT 1',
+      [decoded.id]
+    );
+    if (users.length === 0 || Number(users[0].is_active) !== 1) {
+      return res.status(401).json({ message: 'La cuenta no existe o está desactivada.' });
+    }
+    req.user = { id: users[0].id, role: users[0].role, email: users[0].email };
+    return next();
   } catch (error) {
+    if (error.name !== 'TokenExpiredError' && error.name !== 'JsonWebTokenError' && error.name !== 'NotBeforeError') {
+      console.error('Error al validar el estado de autenticación:', error);
+      return res.status(500).json({ message: 'No fue posible validar la sesión.' });
+    }
     if (error.name === 'TokenExpiredError') {
       return res.status(401).json({ message: 'La sesión ha expirado. Inicia sesión nuevamente.' });
     }

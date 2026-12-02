@@ -51,7 +51,7 @@ revista_mundo_fesc
 
 > **Desarrollo únicamente:** `database/schema.sql` elimina y vuelve a crear las tablas. No lo ejecutes sobre una base con información que quieras conservar ni en producción. Detén el backend antes de importarlo.
 
-El esquema y `seed.sql` incluyen cuentas de prueba para desarrollo local. Se pueden usar para iniciar sesión con las contraseñas `admin123`, `editor123`, `revisor123` y `usuario123`, respectivamente. El correo de autor se conserva en el seed; los otros correos son `admin@fesc.edu.co`, `editor@fesc.edu.co` y `reviewer@fesc.edu.co`. No uses estas credenciales en producción. `seed.sql` también incluye las plantillas predeterminadas y se puede importar más de una vez. Para actualizar una base local existente, aplica `database/migrations/011_enable_local_test_account_logins.sql` o vuelve a importar `database/seed.sql`. Para una base existente, aplica las demás migraciones de `database/migrations/` en orden; incluyen `submission_reviews`, las bitácoras y las plantillas de correo. El backend también crea `audit_logs` al iniciar si la tabla aún no existe.
+El esquema y `seed.sql` incluyen cuentas de prueba para desarrollo local. Se pueden usar para iniciar sesión con las contraseñas `admin123`, `editor123`, `revisor123` y `usuario123`, respectivamente. El correo de autor se conserva en el seed; los otros correos son `admin@fesc.edu.co`, `editor@fesc.edu.co` y `reviewer@fesc.edu.co`. No uses estas credenciales en producción. `seed.sql` también incluye las plantillas predeterminadas y se puede importar más de una vez. Para actualizar una base local existente, aplica `database/migrations/011_enable_local_test_account_logins.sql` o vuelve a importar `database/seed.sql`. Para una base existente, aplica las demás migraciones de `database/migrations/` en orden; incluyen `submission_reviews`, las bitácoras, las plantillas de correo y `019_add_user_active_status.sql` para habilitar la gestión y validación de cuentas activas. El backend también crea `audit_logs` al iniciar si la tabla aún no existe.
 
 ---
 
@@ -123,6 +123,20 @@ http://localhost:4000
 | ------ | ------------------ | ----------------------------------------- |
 | POST   | /api/auth/register | Registro de usuarios                      |
 | POST   | /api/auth/login    | Inicio de sesión y obtención de Token JWT |
+
+### 👥 Gestión de usuarios y roles
+
+Las rutas de gestión requieren autenticación JWT y rol `admin`. El token se valida contra el usuario vigente en la base de datos en cada solicitud protegida: las cuentas desactivadas no pueden iniciar sesión ni continuar usando tokens emitidos previamente, y los cambios de rol surten efecto en las sesiones existentes.
+
+| Método | Endpoint | Descripción |
+| ------ | -------- | ----------- |
+| GET | `/api/users?search=<texto>&role=<rol>&is_active=<true\|false>&page=1&limit=50` | Buscar/listar usuarios; filtros opcionales por nombre, apellidos, correo, rol y estado. `limit` máximo 100. |
+| POST | `/api/users` | Crear usuario con `nombre`, `email`, `password`; acepta `apellidos`, `role`, `afiliacion`, `pais` y `orcid`. |
+| PUT | `/api/users/:id` | Actualizar `nombre`, `apellidos`, `email`, `afiliacion`, `pais` y/o `orcid`. |
+| PATCH | `/api/users/:id/role` | Cambiar el rol con `{"role":"admin\|editor\|reviewer\|author"}`. |
+| PATCH | `/api/users/:id/status` | Activar/desactivar con `{"is_active":true}` o `{"is_active":false}`. |
+
+El correo debe tener formato válido y la contraseña de creación debe cumplir la política indicada en el formulario de cambio de contraseña. El proyecto permite actualmente correos de cualquier dominio (incluidos los correos personales de las cuentas de prueba), por lo que `@fesc.edu.co` no es obligatorio. Un administrador no puede desactivar su propia cuenta ni dejar el sistema sin un administrador activo. Las respuestas de gestión solo incluyen campos públicos del usuario, nunca contraseñas ni sus hashes. Las cuentas nuevas tienen rol `author` y quedan activas por defecto si no se especifica otro rol.
 
 ---
 

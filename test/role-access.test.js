@@ -1,10 +1,27 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
+const Module = require('node:module');
 const test = require('node:test');
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const middlewarePath = require.resolve('../src/middlewares/authMiddleware');
+const authenticationDb = {
+  async query(sql, values = []) {
+    if (sql.includes('SELECT id, role, email, is_active FROM users')) {
+      const id = values[0];
+      return [[{ id, role: id.split('-')[0], email: `${id}@example.org`, is_active: 1 }]];
+    }
+    throw new Error(`Consulta de autenticación no contemplada: ${sql}`);
+  },
+};
+const originalLoad = Module._load;
+Module._load = function (request, parent, isMain) {
+  if (request === '../config/db' && parent.filename === middlewarePath) return authenticationDb;
+  return originalLoad.call(this, request, parent, isMain);
+};
 const issueRoutes = require('../src/routes/issueRoutes');
 const submissionRoutes = require('../src/routes/submissionRoutes');
+Module._load = originalLoad;
 
 const originalJwtSecret = process.env.JWT_SECRET;
 const testSecret = 'role-access-tests-secret';

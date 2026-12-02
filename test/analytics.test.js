@@ -6,6 +6,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 
 const controllerPath = require.resolve('../src/controllers/analyticsController');
+const middlewarePath = require.resolve('../src/middlewares/authMiddleware');
 const state = { calls: [] };
 const db = {
   async query(sql, values = []) {
@@ -100,6 +101,17 @@ const db = {
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   if (request === '../config/db' && parent.filename === controllerPath) return db;
+  if (request === '../config/db' && parent.filename === middlewarePath) {
+    return {
+      async query(sql, values = []) {
+        if (sql.includes('SELECT id, role, email, is_active FROM users')) {
+          const id = values[0];
+          return [[{ id, role: id.split('-')[0], email: `${id}@example.org`, is_active: 1 }]];
+        }
+        throw new Error(`Consulta de autenticación no contemplada: ${sql}`);
+      },
+    };
+  }
   return originalLoad.call(this, request, parent, isMain);
 };
 const analyticsRoutes = require('../src/routes/analyticsRoutes');
