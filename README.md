@@ -49,7 +49,7 @@ revista_mundo_fesc
 5. En phpMyAdmin, selecciona `revista_mundo_fesc` e importa `database/schema.sql`.
 6. Aplica `database/migrations/009_seed_editorial_email_templates.sql` para cargar las plantillas predeterminadas. Para cargar además registros locales de revisión, importa opcionalmente `database/seed.sql`.
 
-> **Desarrollo únicamente:** `database/schema.sql` elimina y vuelve a crear las tablas. No lo ejecutes sobre una base con información que quieras conservar ni en producción. Detén el backend antes de importarlo.
+> **Desarrollo únicamente:** `database/schema.sql` elimina y vuelve a crear las tablas e incluye la estructura actual, incluida `site_settings` e `is_active`. No lo ejecutes sobre una base con información que quieras conservar ni en producción. Detén el backend antes de importarlo. No apliques después las migraciones `018_create_site_settings.sql` ni `019_add_user_active_status.sql` a una base recién creada con este esquema.
 
 El esquema y `seed.sql` incluyen cuentas de prueba para desarrollo local. Se pueden usar para iniciar sesión con las contraseñas `admin123`, `editor123`, `revisor123` y `usuario123`, respectivamente. El correo de autor se conserva en el seed; los otros correos son `admin@fesc.edu.co`, `editor@fesc.edu.co` y `reviewer@fesc.edu.co`. No uses estas credenciales en producción. `seed.sql` también incluye las plantillas predeterminadas y se puede importar más de una vez. Para actualizar una base local existente, aplica `database/migrations/011_enable_local_test_account_logins.sql` o vuelve a importar `database/seed.sql`. Para una base existente, aplica las demás migraciones de `database/migrations/` en orden; incluyen `submission_reviews`, las bitácoras, las plantillas de correo y `019_add_user_active_status.sql` para habilitar la gestión y validación de cuentas activas. El backend también crea `audit_logs` al iniciar si la tabla aún no existe.
 
@@ -87,7 +87,7 @@ No uses este modo en producción. Con un token JWT real, el backend ignora el ro
 
 El envío de correo usa Nodemailer. Configura las variables `SMTP_*` con los datos del proveedor; `SMTP_USER` y `SMTP_PASS` son opcionales solo si el servidor permite relay sin autenticación. Para bases existentes, aplica también `database/migrations/009_seed_editorial_email_templates.sql`. En una instalación local nueva, `database/seed.sql` agrega las plantillas predeterminadas. Las plantillas se pueden personalizar desde la gestión de plantillas de correo.
 
-`FRONTEND_URL` debe apuntar al origen del frontend para construir los enlaces de recuperación. Aplica `database/migrations/012_create_password_reset_tokens.sql` en todas las instalaciones, también después de importar `database/schema.sql`; los tokens se almacenan hasheados, vencen en una hora y solo pueden usarse una vez.
+`FRONTEND_URL` debe apuntar al origen del frontend para construir los enlaces de recuperación. Aplica `database/migrations/012_create_password_reset_tokens.sql` en todas las instalaciones, también después de importar `database/schema.sql`; los tokens se almacenan hasheados, vencen en una hora y solo pueden usarse una vez. Para bases existentes que no se hayan creado con el esquema actual, aplica las migraciones pendientes en orden; `018_create_site_settings.sql` crea la configuración institucional y `019_add_user_active_status.sql` añade el estado activo a los usuarios. No vuelvas a aplicar una migración ya ejecutada.
 
 ---
 

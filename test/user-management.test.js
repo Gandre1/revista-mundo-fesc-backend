@@ -177,11 +177,12 @@ test('admin can create and edit users using validated data', async () => {
 
   const edited = await request(`/${created.body.user.id}`, {
     method: 'PUT',
-    body: { nombre: 'Beatriz', email: 'bea2@fesc.edu.co' },
+    body: { nombre: 'Beatriz', email: 'bea2@fesc.edu.co', apellidos: '' },
   });
   assert.equal(edited.status, 200);
   assert.equal(edited.body.user.nombre, 'Beatriz');
   assert.equal(edited.body.user.email, 'bea2@fesc.edu.co');
+  assert.equal(edited.body.user.apellidos, null);
 });
 
 test('admin can change roles and activate or deactivate other accounts', async () => {

@@ -153,7 +153,12 @@ exports.updateUser = async (req, res) => {
   const values = [];
   for (const field of updates) {
     let value = body[field];
-    if (field === 'nombre' || field === 'apellidos' || field === 'email') {
+    if (field === 'apellidos') {
+      if (value !== null && typeof value !== 'string') {
+        return res.status(400).json({ message: `${field} debe ser un texto.` });
+      }
+      value = typeof value === 'string' ? value.trim() : null;
+    } else if (field === 'nombre' || field === 'email') {
       if (typeof value !== 'string' || !value.trim()) {
         return res.status(400).json({ message: `${field} no puede estar vacío.` });
       }
