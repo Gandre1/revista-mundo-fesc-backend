@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS `submission_reviews`;
 DROP TABLE IF EXISTS `submission_audit_logs`;
 DROP TABLE IF EXISTS `submission_files`;
 DROP TABLE IF EXISTS `article_metrics`;
+DROP TABLE IF EXISTS `page_visits`;
 DROP TABLE IF EXISTS `authors`;
 DROP TABLE IF EXISTS `submissions`;
 DROP TABLE IF EXISTS `issues`;
@@ -95,6 +96,22 @@ CREATE TABLE `article_metrics` (
   PRIMARY KEY (`submission_id`),
   CONSTRAINT `article_metrics_submission_fk`
     FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `page_visits` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `visited_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `page_path` varchar(2048) NOT NULL,
+  `country` varchar(100) DEFAULT NULL,
+  `city` varchar(100) DEFAULT NULL,
+  `device_category` enum('desktop', 'mobile', 'tablet') NOT NULL,
+  `language` varchar(35) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `page_visits_visited_at_idx` (`visited_at`),
+  KEY `page_visits_country_idx` (`country`, `visited_at`),
+  KEY `page_visits_city_idx` (`city`, `visited_at`),
+  KEY `page_visits_device_idx` (`device_category`, `visited_at`),
+  KEY `page_visits_language_idx` (`language`, `visited_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `notifications` (
