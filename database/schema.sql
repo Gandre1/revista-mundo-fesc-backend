@@ -210,6 +210,15 @@ CREATE TABLE `site_settings` (
   `author_guidelines` longtext NOT NULL,
   `contact_email` varchar(255) NOT NULL DEFAULT '',
   `featured_notice` varchar(2000) NOT NULL DEFAULT '',
+  `primary_contact_name` varchar(255) NOT NULL DEFAULT '',
+  `primary_contact_email` varchar(255) NOT NULL DEFAULT '',
+  `primary_contact_phone` varchar(80) NOT NULL DEFAULT '',
+  `primary_contact_affiliation` varchar(500) NOT NULL DEFAULT '',
+  `primary_contact_address` varchar(2000) NOT NULL DEFAULT '',
+  `technical_contact_name` varchar(255) NOT NULL DEFAULT '',
+  `technical_contact_email` varchar(255) NOT NULL DEFAULT '',
+  `technical_contact_phone` varchar(80) NOT NULL DEFAULT '',
+  `editorial_policies` longtext NOT NULL,
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   CONSTRAINT `site_settings_singleton_check` CHECK (`id` = 1)
@@ -225,7 +234,16 @@ INSERT INTO `site_settings` (
   `editorial_committee`,
   `author_guidelines`,
   `contact_email`,
-  `featured_notice`
+  `featured_notice`,
+  `primary_contact_name`,
+  `primary_contact_email`,
+  `primary_contact_phone`,
+  `primary_contact_affiliation`,
+  `primary_contact_address`,
+  `technical_contact_name`,
+  `technical_contact_email`,
+  `technical_contact_phone`,
+  `editorial_policies`
 ) VALUES (
   1,
   'Mundo FESC',
@@ -236,7 +254,16 @@ INSERT INTO `site_settings` (
   '',
   '',
   '',
-  ''
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '[{"title":"Enfoque y alcance","content":"","is_active":true,"display_order":0},{"title":"Revisión por pares","content":"","is_active":true,"display_order":1},{"title":"Acceso abierto y derechos de autor","content":"","is_active":true,"display_order":2},{"title":"Ética y buenas prácticas editoriales","content":"","is_active":true,"display_order":3}]'
 );
 
 CREATE TABLE `authors` (

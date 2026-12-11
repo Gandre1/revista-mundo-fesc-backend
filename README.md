@@ -172,7 +172,7 @@ Para bases existentes, aplica `database/migrations/013_add_reviewer_decisions.sq
 
 El centro de ayuda está disponible en `/api/help`: las consultas públicas solo muestran contenido activo y permiten filtrar por `type`, `category` y `audience`. La gestión (listado completo, creación, actualización y eliminación) requiere un usuario `editor` o `admin`.
 
-La configuración institucional del portal se guarda en `site_settings`. El endpoint público `GET /api/public/site-settings` expone nombre, eslogan, ISSN, descripción, enfoque y alcance, comité editorial, directrices, correo y aviso de portada. La consulta de gestión y `PUT /api/site-settings` requieren rol `admin`. Para bases existentes aplica `database/migrations/018_create_site_settings.sql`; el esquema de desarrollo crea la tabla y los valores iniciales de Mundo FESC.
+La configuración institucional del portal se guarda en `site_settings`. El endpoint público `GET /api/public/site-settings` expone la identidad de la revista, los contactos principal y técnico, y las políticas editoriales configuradas. La consulta de gestión y `PUT /api/site-settings` requieren rol `admin`. Para bases existentes aplica `database/migrations/018_create_site_settings.sql` y después `database/migrations/021_add_contact_and_editorial_policies.sql`; el esquema de desarrollo crea la tabla y los valores iniciales de Mundo FESC.
 
 ### Búsqueda pública de artículos
 

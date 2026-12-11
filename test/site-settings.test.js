@@ -17,6 +17,15 @@ const state = {
     author_guidelines: '',
     contact_email: '',
     featured_notice: '',
+    primary_contact_name: '',
+    primary_contact_email: '',
+    primary_contact_phone: '',
+    primary_contact_affiliation: '',
+    primary_contact_address: '',
+    technical_contact_name: '',
+    technical_contact_email: '',
+    technical_contact_phone: '',
+    editorial_policies: '[{"title":"Peer review","content":"Double blind","is_active":true,"display_order":0}]',
     updated_at: '2026-01-01 00:00:00',
   },
   calls: [],
@@ -40,6 +49,15 @@ const db = {
         'author_guidelines',
         'contact_email',
         'featured_notice',
+        'primary_contact_name',
+        'primary_contact_email',
+        'primary_contact_phone',
+        'primary_contact_affiliation',
+        'primary_contact_address',
+        'technical_contact_name',
+        'technical_contact_email',
+        'technical_contact_phone',
+        'editorial_policies',
       ];
       state.settings = {
         ...state.settings,
@@ -90,6 +108,15 @@ function resetState() {
     author_guidelines: '',
     contact_email: '',
     featured_notice: '',
+    primary_contact_name: '',
+    primary_contact_email: '',
+    primary_contact_phone: '',
+    primary_contact_affiliation: '',
+    primary_contact_address: '',
+    technical_contact_name: '',
+    technical_contact_email: '',
+    technical_contact_phone: '',
+    editorial_policies: '[{"title":"Peer review","content":"Double blind","is_active":true,"display_order":0}]',
     updated_at: '2026-01-01 00:00:00',
   };
 }
@@ -119,6 +146,17 @@ const validSettings = {
   author_guidelines: 'Directrices actualizadas.',
   contact_email: 'revista@example.org',
   featured_notice: 'Convocatoria abierta.',
+  primary_contact_name: 'Comité Editorial',
+  primary_contact_email: 'editorial@example.org',
+  primary_contact_phone: '+57 607 555 0101',
+  primary_contact_affiliation: 'Fundación de Estudios Superiores Comfanorte',
+  primary_contact_address: 'Cúcuta, Colombia',
+  technical_contact_name: 'Mesa de ayuda',
+  technical_contact_email: 'soporte@example.org',
+  technical_contact_phone: '+57 607 555 0102',
+  editorial_policies: [
+    { title: 'Revisión por pares', content: 'Evaluación doble ciego.', is_active: true, display_order: 0 },
+  ],
 };
 
 test('public site settings are readable without authentication', async () => {
@@ -189,7 +227,29 @@ test('admin can update site settings and receives the persisted values', async (
     assert.equal(response.status, 200);
     assert.equal(body.settings.tagline, validSettings.tagline);
     assert.equal(body.settings.featured_notice, validSettings.featured_notice);
+    assert.equal(body.settings.primary_contact_email, validSettings.primary_contact_email);
+    assert.deepEqual(body.settings.editorial_policies, validSettings.editorial_policies);
     assert.equal(state.calls.filter((call) => call.sql.startsWith('update site_settings')).length, 1);
+  });
+
+  test('site settings reject malformed editorial policies and support emails', async () => {
+    resetState();
+    await withServer(async (baseUrl) => {
+      const invalidPolicies = await fetch(`${baseUrl}/site-settings`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Test-Role': 'admin' },
+        body: JSON.stringify({ ...validSettings, editorial_policies: [{ title: ' ', content: '', is_active: true, display_order: 0 }] }),
+      });
+      const invalidSupportEmail = await fetch(`${baseUrl}/site-settings`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Test-Role': 'admin' },
+        body: JSON.stringify({ ...validSettings, technical_contact_email: 'not-an-email' }),
+      });
+
+      assert.equal(invalidPolicies.status, 400);
+      assert.equal(invalidSupportEmail.status, 400);
+      assert.equal(state.calls.filter((call) => call.sql.startsWith('update site_settings')).length, 0);
+    });
   });
 });
 
